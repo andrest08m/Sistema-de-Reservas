@@ -1,0 +1,557 @@
+<!-- 
+  GUÍA RÁPIDA DE TROUBLESHOOTING - Sistema de Reservas
+  
+  Este archivo contiene soluciones rápidas para problemas comunes.
+  Si algo no funciona, busca tu problema aquí.
+-->
+
+# 🔧 GUÍA DE TROUBLESHOOTING
+
+## 📱 Problemas Comunes y Soluciones
+
+---
+
+## 1. La página no carga / Pantalla en blanco
+
+### Síntomas:
+- ❌ Pantalla completamente blanca
+- ❌ Error 404 al abrir
+- ❌ Consola muestra "Uncaught SyntaxError"
+
+### Soluciones:
+
+**Paso 1: Verifica la estructura de carpetas**
+```
+SistemaReservas/
+├── index.html ✓
+├── README.md
+├── ARQUITECTURA.md
+└── assets/
+    ├── css/
+    │   └── styles.css ✓
+    └── js/
+        ├── app.js ✓
+        └── modules/
+            ├── config.js ✓
+            ├── storage.js ✓
+            ├── auth.js ✓
+            ├── reservas.js ✓
+            └── ui.js ✓
+```
+
+**Paso 2: Abre la Consola (F12)**
+```
+F12 → Console → ¿Hay errores en rojo?
+```
+
+**Paso 3: Verifica que todos los archivos existan**
+- Haz clic en cada archivo .js en DevTools
+- Verifica que se descargue correctamente
+- Busca errores de 404
+
+**Paso 4: Limpia caché y recarga**
+```
+Ctrl + Shift + Delete → Limpia caché
+Ctrl + F5 → Recarga forzada
+```
+
+**Paso 5: Prueba con servidor local**
+```bash
+# Python 3
+python -m http.server 8000
+
+# Luego abre: http://localhost:8000
+```
+
+---
+
+## 2. No puedo iniciar sesión
+
+### Síntomas:
+- ❌ "Email o contraseña incorrectos"
+- ❌ Error incluso con credenciales válidas
+- ❌ Stuck en pantalla de login
+
+### Soluciones:
+
+**Verifica las credenciales exactas:**
+
+| Rol | Email | Contraseña |
+|-----|-------|------------|
+| Admin | admin@app.com | admin123 |
+| Operador | operador@app.com | operador123 |
+| Cliente | cliente@app.com | cliente123 |
+
+> ⚠️ Las credenciales son **exactas**, sin espacios.
+
+**Borra localStorage y reinicia:**
+```javascript
+// En la Consola (F12):
+localStorage.clear();
+location.reload();
+```
+
+**Verifica que localStorage funciona:**
+```javascript
+// En la Consola:
+console.log(localStorage.getItem('sys_users'));
+// Debe mostrar un array JSON con los usuarios
+```
+
+**El usuario fue eliminado accidentalmente:**
+```javascript
+// En la Consola, ejecuta esto para recrear usuarios demo:
+const demoUsers = [
+    {
+        id: '1',
+        nombre: 'Administrador',
+        email: 'admin@app.com',
+        password: 'admin123',
+        teléfono: '3001000000',
+        rol: 'admin',
+        estado: 'activo',
+        fechaCreacion: new Date().toISOString()
+    },
+    {
+        id: '2',
+        nombre: 'Operador Sistema',
+        email: 'operador@app.com',
+        password: 'operador123',
+        teléfono: '3002000000',
+        rol: 'operador',
+        estado: 'activo',
+        fechaCreacion: new Date().toISOString()
+    },
+    {
+        id: '3',
+        nombre: 'Cliente Test',
+        email: 'cliente@app.com',
+        password: 'cliente123',
+        teléfono: '3003000000',
+        rol: 'cliente',
+        estado: 'activo',
+        fechaCreacion: new Date().toISOString()
+    }
+];
+localStorage.setItem('sys_users', JSON.stringify(demoUsers));
+location.reload();
+```
+
+---
+
+## 3. Las reservas no se guardan
+
+### Síntomas:
+- ❌ Creo una reserva pero desaparece al recargar
+- ❌ "Error al guardar" sin más detalles
+- ❌ Datos no persisten en localStorage
+
+### Soluciones:
+
+**Verifica que localStorage esté habilitado:**
+```javascript
+// En la Consola:
+try {
+    localStorage.setItem('test', 'test');
+    localStorage.removeItem('test');
+    console.log('✓ localStorage funciona');
+} catch(e) {
+    console.log('✗ localStorage deshabilitado');
+}
+```
+
+**Verifica el espacio disponible:**
+```javascript
+// En la Consola:
+let total = 0;
+for (let key in localStorage) {
+    total += localStorage[key].length;
+}
+console.log(`Espacio usado: ${total} bytes (límite: 5MB)`);
+```
+
+**Comprueba la sección correcta está abierta:**
+- Si eres Cliente, las reservas deben crearse en "Nueva Reserva"
+- Después de crear, ve a "Mis Reservas" para verlas
+
+**Revisa la consola para errores:**
+```
+F12 → Console
+Busca mensajes en rojo
+Copia el error completo
+```
+
+**Recrea los datos desde cero:**
+```javascript
+// En la Consola:
+localStorage.clear();
+location.reload();
+// Esto borrará TODO y reiniciará con datos demo
+```
+
+---
+
+## 4. Los estilos se ven raros / Diseño roto
+
+### Síntomas:
+- ❌ Colores incorrectos
+- ❌ Layout desalineado
+- ❌ Bootstrap no se ve
+- ❌ Diferentes en Firefox vs Chrome
+
+### Soluciones:
+
+**Limpia caché del navegador:**
+```
+Ctrl + Shift + Delete → Limpia todo
+Luego recarga la página
+```
+
+**Verifica que Bootstrap CDN está disponible:**
+```javascript
+// En la Consola:
+fetch('https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css')
+    .then(r => r.ok ? '✓ Bootstrap cargado' : '✗ Error')
+    .then(console.log)
+    .catch(e => console.log('✗ Sin conexión: ', e))
+```
+
+**Si no hay internet:**
+- Descarga Bootstrap localmente
+- Reemplaza el CDN por tu copia local
+- El resto de estilos funcionarán con CSS vanilla
+
+**Abre DevTools y verifica:**
+```
+F12 → Elements → <head>
+Busca los <link> de CSS
+Verifica que digan "loaded"
+```
+
+---
+
+## 5. Los botones no funcionan / No pasa nada
+
+### Síntomas:
+- ❌ Hago clic pero no sucede nada
+- ❌ Modal no se abre
+- ❌ Sección no cambia
+- ❌ Notificaciones no aparecen
+
+### Soluciones:
+
+**Verifica que JavaScript está habilitado:**
+```
+Chrome: ☰ → Configuración → Privacidad → Configuración de contenido → JavaScript → Permitido
+Firefox: about:config → javascript.enabled → true
+```
+
+**Abre la Consola (F12) y busca errores:**
+```
+Errores rojos = problemas a resolver
+Warnings amarillos = avisos
+```
+
+**Si faltan módulos JavaScript:**
+```javascript
+// En la Consola, verifica que existan:
+console.log(CONFIG);        // Debe mostrar objeto de config
+console.log(AuthManager);   // Debe mostrar función
+console.log(App);           // Debe mostrar objeto App
+console.log(UI);            // Debe mostrar objeto UI
+```
+
+**Recarga toda la página:**
+```
+Ctrl + F5 → Recarga forzada
+```
+
+---
+
+## 6. Errores en la Consola
+
+### Error: "CONFIG is not defined"
+
+```
+❌ Problem: La configuración no cargó
+✓ Solution: 
+1. Verifica que config.js existe en assets/js/modules/
+2. Verifica que el <script> viene ANTES que los demás módulos
+3. Recarga la página
+```
+
+### Error: "StorageManager is not defined"
+
+```
+❌ Problem: El módulo de storage no cargó
+✓ Solution:
+1. Verifica que storage.js existe
+2. Verifica que viene DESPUÉS de config.js
+3. Verifica en DevTools → Network que se descarga
+```
+
+### Error: "Uncaught TypeError: Cannot read property 'addEventListener'"
+
+```
+❌ Problem: Un elemento HTML no existe
+✓ Solution:
+1. Verifica que index.html está completo
+2. Verifica que el ID del elemento es correcto
+3. Abre F12 → Elements y busca el ID
+```
+
+### Error: "localStorage is not available"
+
+```
+❌ Problem: localStorage está deshabilitado o lleno
+✓ Solution:
+1. Abre la Consola (F12)
+2. Ejecuta: localStorage.clear()
+3. Recarga la página
+4. Comprueba los tipos de navegación en los que funciona
+```
+
+---
+
+## 7. Problemas de Roles y Permisos
+
+### Síntomas:
+- ❌ No veo el menú que debería ver
+- ❌ "Acceso denegado" cuando debería funcionar
+- ❌ Un rol ve datos de otro rol
+
+### Soluciones:
+
+**Verifica tu rol actual:**
+```javascript
+// En la Consola:
+console.log(AuthManager.getCurrentUser());
+// Debe mostrar tu usuario con su rol
+```
+
+**Verifica los permisos:**
+```javascript
+// Ejemplo: ¿Puedo editar una reserva?
+const reserva = StorageManager.getReservaById('ID_DE_RESERVA');
+console.log(AuthManager.canEditReserva(reserva)); // true o false
+```
+
+**Cierra sesión y vuelve a iniciar:**
+```javascript
+// En la Consola:
+AuthManager.logout();
+// Luego inicia sesión de nuevo
+```
+
+**Verifica que el usuario no fue desactivado:**
+```javascript
+// En la Consola:
+const user = StorageManager.getUserByEmail('usuario@email.com');
+console.log(user.estado); // debe ser 'activo'
+```
+
+---
+
+## 8. Problemas de Fecha y Hora
+
+### Síntomas:
+- ❌ "No puedes crear reservas en fechas pasadas"
+- ❌ Hora no disponible cuando debería estarlo
+- ❌ Fechas con formato incorrecto
+
+### Soluciones:
+
+**Verifica la fecha del sistema:**
+```javascript
+// En la Consola:
+console.log(new Date());
+// Debe ser hoy o después
+```
+
+**Prueba con fecha de hoy:**
+```javascript
+// En la Consola:
+console.log(new Date().toISOString().split('T')[0]);
+// Copia esta fecha al formulario
+```
+
+**Para verificar disponibilidad de hora:**
+```javascript
+// En la Consola:
+const disponible = Reservas.esHoraDisponible('2026-02-15', '10:00', 'consulta');
+console.log(disponible); // true o false
+```
+
+---
+
+## 9. Problemas en Móvil / Responsive
+
+### Síntomas:
+- ❌ Layout roto en teléfono
+- ❌ Botones no se tocan
+- ❌ Texto se superpone
+- ❌ Menú no aparece
+
+### Soluciones:
+
+**Verifica el viewport meta:**
+```html
+<!-- Debe existir en <head> del index.html: -->
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+```
+
+**Simula en Desktop:**
+```
+F12 → Toggle Device Toolbar (Ctrl + Shift + M)
+Selecciona dispositivo mobil
+Recarga la página
+```
+
+**Prueba en diferentes tamaños:**
+- 1920px (Desktop)
+- 768px (Tablet)
+- 375px (Móvil)
+
+**Si los botones no se tocan:**
+```css
+/* Verifica en styles.css que haya padding suficiente */
+.btn {
+    padding: 0.625rem 1.25rem;
+}
+```
+
+---
+
+## 10. Preguntas Frecuentes (FAQ)
+
+### ¿Dónde se guardan mis datos?
+
+```
+📁 Datos guardados en: localhost Storage
+🔍 Para verlos: F12 → Application → Local Storage → http://localhost
+📋 Claves principales:
+   - sys_users → Todos los usuarios
+   - sys_reservas → Todas las reservas
+   - sys_current_user → Usuario loggeado
+```
+
+### ¿Qué pasa si limpio localStorage?
+
+```
+⚠️ Se pierden TODOS los datos (usuarios y reservas)
+✓ Los datos demo se regeneran automáticamente
+✓ Deberás crear nuevas reservas desde cero
+```
+
+### ¿Por qué no hay base de datos real?
+
+```
+✓ Esta es una DEMOSTRACIÓN educativa
+✓ Si fuera producción: Backend + BD real
+✓ localhost es suficiente para aprender
+✓ En producción usarías servidor y API
+```
+
+### ¿Cómo cambio el diseño/colores?
+
+```
+📝 Edita: assets/css/styles.css
+🎨 Busca: :root { --primary-color: #0d6efd; }
+🔄 Cambia los valores hex por tus colores
+💾 Recarga: F5
+```
+
+### ¿Puedo agregar más servicios?
+
+```
+✏️ Edita: assets/js/modules/config.js
+📋 Busca: SERVICIOS: [...]
+➕ Agrega: { id: 'nuevo', nombre: 'Servicio', duracion: 30 }
+💾 Recarga: F5
+```
+
+---
+
+## 11. Comandos Útiles de Consola
+
+### Inspeccionar datos
+
+```javascript
+// Ver todos los usuarios
+StorageManager.getAllUsers()
+
+// Ver todas las reservas
+StorageManager.getAllReservas()
+
+// Ver usuario actual
+AuthManager.getCurrentUser()
+
+// Ver estadísticas
+Reservas.obtenerEstadisticas()
+```
+
+### Realizar acciones
+
+```javascript
+// Crear usuario demo
+StorageManager.createUser({
+    nombre: 'Test',
+    email: 'test@test.com',
+    password: 'test123',
+    teléfono: '3001234567',
+    rol: 'cliente'
+})
+
+// Crear reserva de prueba
+Reservas.crearReserva({
+    fecha: '2026-02-20',
+    hora: '10:00',
+    servicio: 'consulta',
+    notas: 'Test'
+})
+
+// Verificación de permisos
+AuthManager.canEditReserva(reserva)
+AuthManager.isAdmin()
+```
+
+### Limpiar y resetear
+
+```javascript
+// Limpiar todo
+localStorage.clear()
+
+// Reinicializar con datos demo
+StorageManager.init()
+
+// Recarga la página
+location.reload()
+```
+
+---
+
+## 📞 ¿Aún no funciona?
+
+### Checklist final
+
+- [ ] ¿index.html se abre en el navegador?
+- [ ] ¿Ves la pantalla de login?
+- [ ] ¿F12 muestra consola sin errores rojos?
+- [ ] ¿localStorage está habilitado?
+- [ ] ¿Intentaste recargar con Ctrl+F5?
+- [ ] ¿Limpiaste el caché completamente?
+- [ ] ¿Probaste con credenciales demo?
+- [ ] ¿Intentaste en otro navegador?
+
+Si todos son "sí" y aún no funciona:
+
+1. Abre la consola (F12)
+2. Copia TODO el error
+3. Verifica que los archivos estén en las carpetas correctas
+4. Intenta con un servidor local en lugar de `file://`
+
+---
+
+**🎉 Si llegaste hasta aquí y todo funciona, ¡felicidades! La aplicación está lista para usar.**
+
+**¿Preguntas?** Revisa el código comentado en los archivos .js o la documentación en README.md
